@@ -1,0 +1,15 @@
+[run]
+source = apps
+omit =
+    */migrations/*
+    */tests/*
+    */__init__.py
+    */admin.py
+    */apps.py
+
+[report]
+show_missing = true
+skip_covered = false
+
+[html]
+directory = htmlcov

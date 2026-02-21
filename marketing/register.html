@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Hospital | MediFlow SaaS</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #e1e5eb;
+        }
+
+        .btn-primary {
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            background: #0d6efd;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #0b5ed7;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-card my-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Register Your Hospital</h2>
+            <p class="text-muted">Start managing your healthcare facility today</p>
+        </div>
+
+        <form id="hospitalRegForm" class="needs-validation" novalidate>
+            <div id="alertBox" class="alert d-none" role="alert"></div>
+
+            <h5 class="fw-bold mb-3">Facility Information</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-12">
+                    <label class="form-label">Hospital/Clinic Name</label>
+                    <input type="text" id="hospitalName" class="form-control" placeholder="e.g. City General Hospital"
+                        required>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">Clinic Slug (Unique URL)</label>
+                    <div class="input-group">
+                        <span class="input-group-text">mediflow.com/</span>
+                        <input type="text" id="hospitalSlug" class="form-control" placeholder="city-hospital" required>
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3">Subscription Plan</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-12">
+                    <select id="planSelection" class="form-select border-radius-10 p-3">
+                        <option value="trial">Free Trial (30 Days)</option>
+                        <option value="basic">Standard Plan ($49/mo)</option>
+                        <option value="professional">Executive Plan ($99/mo)</option>
+                        <option value="enterprise">Global Plan (Custom)</option>
+                    </select>
+                </div>
+            </div>
+
+            <h5 class="fw-bold mb-3">Admin Account Details</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" id="firstName" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" id="lastName" class="form-control" required>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">Admin Email</label>
+                    <input type="email" id="email" class="form-control" placeholder="admin@hospital.com" required>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">Initial Password</label>
+                    <input type="password" id="password" class="form-control" minlength="8" required>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-primary w-100">
+                <span id="btnText">Register Hospital</span>
+                <span id="btnLoader" class="spinner-border spinner-border-sm d-none"></span>
+            </button>
+
+            <div class="text-center mt-3">
+                <p class="small text-muted mb-0">Already registered? <a href="login.html"
+                        class="text-primary text-decoration-none fw-bold">Login here</a></p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script>
+        // Init Plan selection from URL
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const plan = params.get('plan');
+            if (plan) {
+                const select = document.getElementById('planSelection');
+                if ([...select.options].some(o => o.value === plan)) {
+                    select.value = plan;
+                }
+            }
+        });
+
+        document.getElementById('hospitalRegForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const form = this;
+            const alertBox = document.getElementById('alertBox');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+
+            if (!form.checkValidity()) {
+                e.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+
+            const payload = {
+                name: document.getElementById('hospitalName').value,
+                slug: document.getElementById('hospitalSlug').value,
+                admin_email: document.getElementById('email').value,
+                admin_password: document.getElementById('password').value,
+                admin_first_name: document.getElementById('firstName').value,
+                admin_last_name: document.getElementById('lastName').value,
+                plan_slug: document.getElementById('planSelection').value
+            };
+
+            // UI Loading state
+            submitBtn.disabled = true;
+            btnText.innerText = 'Registering...';
+            btnLoader.classList.remove('d-none');
+            alertBox.classList.add('d-none');
+
+            try {
+                const data = await ApiService.registerHospital(payload);
+
+                alertBox.className = 'alert alert-success';
+                alertBox.innerText = data.message || 'Registration successful! Redirecting to login...';
+                alertBox.classList.remove('d-none');
+
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+
+            } catch (error) {
+                console.error('Registration error:', error);
+                alertBox.className = 'alert alert-danger';
+
+                // Show specific validation errors if available
+                let errorMsg = error.message || 'Registration failed. Please try again.';
+                if (error.data) {
+                    const firstErrorKey = Object.keys(error.data)[0];
+                    const firstErrorVal = error.data[firstErrorKey];
+                    errorMsg = `${firstErrorKey}: ${firstErrorVal}`;
+                }
+
+                alertBox.innerText = errorMsg;
+                alertBox.classList.remove('d-none');
+            } finally {
+                submitBtn.disabled = false;
+                btnText.innerText = 'Register Hospital';
+                btnLoader.classList.add('d-none');
+            }
+        });
+
+        // Auto-generate slug from name
+        document.getElementById('hospitalName').addEventListener('input', function () {
+            const slugInput = document.getElementById('hospitalSlug');
+            if (slugInput.value === '' || slugInput.dataset.auto === 'true') {
+                slugInput.value = this.value.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+                slugInput.dataset.auto = 'true';
+            }
+        });
+
+        document.getElementById('hospitalSlug').addEventListener('input', function () {
+            this.dataset.auto = 'false';
+        });
+    </script>
+</body>
+
+</html>

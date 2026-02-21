@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin | MediFlow Pro</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom Dashboard CSS -->
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #6366F1;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #0EA5E9;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* ── Sidebar: Lab Technician Style (White) ── */
+        #sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0;
+            color: #1e293b !important;
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        #sidebar .sidebar-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 24px 28px;
+        }
+
+        #sidebar ul li a {
+            color: #64748b !important;
+            padding: 12px 24px !important;
+            margin: 4px 16px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        #sidebar ul li.active a {
+            background: #eef2ff !important;
+            color: #4f46e5 !important;
+        }
+
+        #sidebar ul li a i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+            color: #94a3b8;
+        }
+
+        #sidebar ul li.active a i {
+            color: #4f46e5;
+        }
+
+        #content {
+            width: calc(100% - 280px);
+            margin-left: 280px;
+            transition: all 0.3s;
+        }
+
+        @media (max-width: 992px) {
+            #sidebar {
+                margin-left: -280px;
+            }
+
+            #sidebar.active {
+                margin-left: 0;
+            }
+
+            #content {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+
+        /* ── Premium Dashboard Components ── */
+        .stat-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            transition: transform .3s ease, box-shadow .3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .stat-card.blue::before {
+            background: linear-gradient(90deg, #4F46E5, #818CF8);
+        }
+
+        .stat-card.teal::before {
+            background: linear-gradient(90deg, #0EA5E9, #38BDF8);
+        }
+
+        .stat-card.green::before {
+            background: linear-gradient(90deg, #10B981, #34D399);
+        }
+
+        .stat-card.amber::before {
+            background: linear-gradient(90deg, #F59E0B, #FCD34D);
+        }
+
+        .stat-card.rose::before {
+            background: linear-gradient(90deg, #F43F5E, #FB7185);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.blue {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+
+        .stat-icon.teal {
+            background: #F0F9FF;
+            color: #0EA5E9;
+        }
+
+        .stat-icon.green {
+            background: #ECFDF5;
+            color: #10B981;
+        }
+
+        .stat-icon.amber {
+            background: #FFFBEB;
+            color: #F59E0B;
+        }
+
+        .stat-icon.rose {
+            background: #FFF1F2;
+            color: #F43F5E;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .status-online {
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .nav-section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748B;
+            padding: 1.5rem 1.5rem 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .section-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 24px 30px;
+            border-bottom: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper d-flex">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div
+                        style="width:38px;height:38px;background:linear-gradient(135deg,#4F46E5,#818CF8);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-hand-holding-medical text-white" style="font-size:1.1rem;"></i>
+                    </div>
+                </div>
+                <span class="ms-2 fs-4 fw-bold">MediFlow <small class="fs-6 opacity-50">SaaS</small></span>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li class="active" id="nav-overview">
+                    <a href="#" onclick="showSection('overview')"><i class="fas fa-grid-2"></i> Dashboard</a>
+                </li>
+
+                <div class="nav-section-label">Management</div>
+                <li id="nav-tenants">
+                    <a href="#" onclick="showSection('tenants')"><i class="fas fa-hospital"></i> Hospitals</a>
+                </li>
+                <li id="nav-users">
+                    <a href="#" onclick="showSection('users')"><i class="fas fa-users"></i> Platform Users</a>
+                </li>
+                <li id="nav-plans">
+                    <a href="#" onclick="showSection('plans')"><i class="fas fa-layer-group"></i> Subscription Plans</a>
+                </li>
+
+                <div class="nav-section-label">Finance & Health</div>
+                <li id="nav-revenue">
+                    <a href="#" onclick="showSection('revenue')"><i class="fas fa-credit-card"></i> Revenue &
+                        Billing</a>
+                </li>
+                <li id="nav-monitoring">
+                    <a href="#" onclick="showSection('monitoring')"><i class="fas fa-pulse"></i> System Status</a>
+                </li>
+                <li id="nav-settings">
+                    <a href="#" onclick="showSection('settings')"><i class="fas fa-sliders"></i> Platform Settings</a>
+                </li>
+
+                <li class="mt-5">
+                    <a href="#" id="logoutBtn" class="text-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content" class="flex-grow-1">
+            <!-- Top Navbar -->
+            <nav class="top-navbar bg-white border-bottom py-3 px-4">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-bars sidebar-toggle me-3 d-lg-none" id="sidebarToggle"></i>
+                        <h5 class="fw-800 mb-0" id="sectionTitle">Platform Overview</h5>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="me-4 d-none d-sm-block">
+                            <span class="status-dot status-online"></span>
+                            <small class="text-muted fw-medium">All systems operational</small>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn border-0 d-flex align-items-center" data-bs-toggle="dropdown">
+                                <img src="https://ui-avatars.com/api/?name=Super+Admin&background=4F46E5&color=fff"
+                                    class="rounded-circle" width="35">
+                                <div class="ms-2 text-start d-none d-sm-block">
+                                    <div class="small fw-bold lh-1">Platform Admin</div>
+                                    <small class="text-muted" style="font-size: 0.7rem;">Super User</small>
+                                </div>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg p-2">
+                                <li><a class="dropdown-item rounded-2 p-2" href="#"><i
+                                            class="fas fa-user-circle me-2 text-muted"></i> My Profile</a></li>
+                                <li><a class="dropdown-item rounded-2 p-2 text-danger" href="#" id="navLogout"><i
+                                            class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid p-4">
+
+                <!-- ── 1. GLOBAL OVERVIEW ── -->
+                <div id="section-overview" class="animate__animated animate__fadeIn">
+                    <div class="welcome-banner mb-5">
+                        <div class="row align-items-center">
+                            <div class="col-md-9">
+                                <h2 class="fw-800 mb-2">Platform Control Center</h2>
+                                <p class="mb-0 opacity-75">Global metrics across all hospital tenants and subscription
+                                    tiers.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Stats Cards -->
+                    <div class="row g-4 mb-5">
+                        <div class="col-md-3">
+                            <div class="stat-card blue">
+                                <div class="stat-icon blue"><i class="fas fa-hospital"></i></div>
+                                <h6 class="text-muted mb-0 small text-uppercase fw-bold">Total Hospitals</h6>
+                                <h3 class="fw-bold mb-0" id="statTotalTenants">0</h3>
+                                <div class="mt-2 text-success small fw-bold"><i class="fas fa-arrow-up me-1"></i>+12%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card green">
+                                <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                                <h6 class="text-muted mb-0 small text-uppercase fw-bold">Active Subs</h6>
+                                <h3 class="fw-bold mb-0" id="statActiveSubs">0</h3>
+                                <div class="progress mt-2" style="height: 4px;">
+                                    <div class="progress-bar bg-success" style="width: 85%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card teal">
+                                <div class="stat-icon teal"><i class="fas fa-users"></i></div>
+                                <h6 class="text-muted mb-0 small text-uppercase fw-bold">Total Patients</h6>
+                                <h3 class="fw-bold mb-0" id="statGlobalPatients">0</h3>
+                                <small class="text-muted">Aggregated Platform Data</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card rose">
+                                <div class="stat-icon rose"><i class="fas fa-chart-line"></i></div>
+                                <h6 class="text-muted mb-0 small text-uppercase fw-bold">Platform Revenue</h6>
+                                <h3 class="fw-bold mb-0" id="statMonthlyRevenue">$0.00</h3>
+                                <small class="text-muted">Monthly Recurring</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Overview Chart and Recent Activity -->
+                    <div class="row g-4 mb-5">
+                        <div class="col-lg-8">
+                            <div class="section-card p-4 h-100">
+                                <h5 class="fw-800 mb-4">Revenue Growth Trend</h5>
+                                <div style="height: 300px;">
+                                    <canvas id="revenueChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="section-card p-4 h-100">
+                                <h5 class="fw-800 mb-4">Plan Mix</h5>
+                                <div style="height: 220px;">
+                                    <canvas id="planChart"></canvas>
+                                </div>
+                                <div id="planLegend" class="mt-4 small"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="card-head">
+                            <h5 class="fw-800 mb-0">Recent Platform Activity</h5>
+                            <button class="btn btn-sm btn-light rounded-pill px-3"
+                                onclick="showSection('monitoring')">View Audit Logs</button>
+                        </div>
+                        <div class="p-0 table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Event</th>
+                                        <th>Actor</th>
+                                        <th>Time</th>
+                                        <th class="text-end pe-4">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentActivityTbody">
+                                    <!-- Dynamic data -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 2. HOSPITALS (TENANTS) ── -->
+                <div id="section-tenants" style="display:none;" class="animate__animated animate__fadeIn">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="fw-800 mb-0">Hospital Management</h3>
+                        <div class="d-flex gap-2">
+                            <div class="input-group" style="width: 300px;">
+                                <span class="input-group-text bg-white border-end-0"><i
+                                        class="fas fa-search text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0" id="tenantSearch"
+                                    placeholder="Search hospitals...">
+                            </div>
+                            <button class="btn btn-primary rounded-pill px-4"><i class="fas fa-plus me-2"></i>Provision
+                                New</button>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">Hospital Name</th>
+                                        <th>Admin Email</th>
+                                        <th>Usage</th>
+                                        <th>Plan</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tenantTableBody">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 3. PLATFORM USERS ── -->
+                <div id="section-users" style="display:none;" class="animate__animated animate__fadeIn">
+                    <div class="mb-4">
+                        <h3 class="fw-800 mb-0">Global User Registry</h3>
+                        <p class="text-muted">Monitor all users across all tenants.</p>
+                    </div>
+                    <div class="section-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">User</th>
+                                        <th>Hospital</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th>Last Active</th>
+                                        <th class="text-end pe-4">Control</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userTableBody">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 4. SUBSCRIPTION PLANS ── -->
+                <div id="section-plans" style="display:none;" class="animate__animated animate__fadeIn">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="fw-800 mb-0">Subscription Tiers</h3>
+                        <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal"
+                            data-bs-target="#addPlanModal">
+                            <i class="fas fa-plus me-2"></i>Create New Tier
+                        </button>
+                    </div>
+                    <div class="row g-4" id="plansGrid">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+
+                <!-- ── 5. REVENUE & BILLING ── -->
+                <div id="section-revenue" style="display:none;" class="animate__animated animate__fadeIn">
+                    <div class="mb-4">
+                        <h3 class="fw-800 mb-0">Platform Revenue Transactions</h3>
+                        <p class="text-muted">Subscription payments from hospital tenants.</p>
+                    </div>
+                    <div class="section-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="ps-4">TXN ID</th>
+                                        <th>Hospital</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Invoice</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="revenueTableBody">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── 6. SYSTEM MONITORING ── -->
+                <div id="section-monitoring" style="display:none;" class="animate__animated animate__fadeIn">
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="section-card p-4 h-100">
+                                <h5 class="fw-800 mb-4">Platform Audit Logs</h5>
+                                <div id="systemMonitorLog">
+                                    <!-- Dynamic items -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="section-card p-4">
+                                <h5 class="fw-800 mb-3">Service Status</h5>
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-1 small fw-bold">
+                                        <span>Primary Database</span>
+                                        <span class="text-success">HEALTHY</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-1 small fw-bold">
+                                        <span>S3 Storage Cluster</span>
+                                        <span class="text-success">HEALTHY</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-1 small fw-bold">
+                                        <span>Auth API (JWT)</span>
+                                        <span class="text-success">99.9% Up</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-success" style="width: 99%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Plan Modal -->
+    <div class="modal fade" id="addPlanModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="fw-800 mb-0">Define Subscription Tier</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="createPlanForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Plan Name</label>
+                            <input type="text" class="form-control" name="name" placeholder="e.g. Enterprise Pro"
+                                required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Internal Slug</label>
+                            <input type="text" class="form-control" name="slug" placeholder="e.g. enterprise-pro"
+                                required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label class="form-label fw-bold small">Monthly Price ($)</label>
+                                <input type="number" class="form-control" name="price_monthly" value="99.00" step="0.01"
+                                    required>
+                            </div>
+                            <div class="col">
+                                <label class="form-label fw-bold small">Max Users</label>
+                                <input type="number" class="form-control" name="max_users" value="10" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Max Patients</label>
+                            <input type="number" class="form-control" name="max_patients" value="5000" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small">Description</label>
+                            <textarea class="form-control" name="description" rows="3"></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold">Publish
+                                Plan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/superadmin-dashboard.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Tech Dashboard | MediFlow Pro</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #6366F1;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #0EA5E9;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* ── Sidebar: Lab Technician Style (White) ── */
+        #sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0;
+            color: #1e293b !important;
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        #sidebar .sidebar-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 24px 28px;
+        }
+
+        .sidebar-item {
+            color: #64748b !important;
+            padding: 12px 24px !important;
+            margin: 4px 16px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.2s;
+            gap: 12px;
+        }
+
+        .sidebar-item i {
+            width: 20px;
+            font-size: 1.1rem;
+            color: #94a3b8;
+        }
+
+        .sidebar-item:hover {
+            background: #f8fafc;
+            color: #4f46e5 !important;
+        }
+
+        .sidebar-item.active {
+            background: #eef2ff !important;
+            color: #4f46e5 !important;
+        }
+
+        .sidebar-item.active i {
+            color: #4f46e5;
+        }
+
+        #content {
+            width: calc(100% - 280px);
+            margin-left: 280px;
+            transition: all 0.3s;
+            background-color: #f8fafc;
+            min-height: 100vh;
+        }
+
+        @media (max-width: 992px) {
+            #sidebar {
+                margin-left: -280px;
+            }
+
+            #sidebar.active {
+                margin-left: 0;
+            }
+
+            #content {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+
+        /* ── Stat Cards & Components ── */
+        .stat-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            transition: transform .3s ease, box-shadow .3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.primary {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+
+        .stat-icon.warning {
+            background: #FFFBEB;
+            color: #F59E0B;
+        }
+
+        .stat-icon.info {
+            background: #F0F9FF;
+            color: #0EA5E9;
+        }
+
+        .stat-icon.success {
+            background: #ECFDF5;
+            color: #10B981;
+        }
+
+        .stat-icon.danger {
+            background: #FFF1F2;
+            color: #F43F5E;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 24px;
+            padding: 40px;
+            color: #fff;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: '\f0c3';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15rem;
+            opacity: 0.1;
+        }
+
+        .table-card {
+            background: #fff;
+            border-radius: 24px;
+            border: none;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .04);
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #64748b;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table td {
+            padding: 1.25rem 1.5rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .badge-pending {
+            background: #fffbeb;
+            color: #b45309;
+        }
+
+        .badge-progress {
+            background: #f0f9ff;
+            color: #0369a1;
+        }
+
+        .badge-completed {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .badge-urgent {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .file-upload-box {
+            border: 2px dashed #e2e8f0;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .file-upload-box:hover {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-container input {
+            padding-left: 45px;
+            border-radius: 100px;
+            border: 1px solid #e2e8f0;
+            height: 42px;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn {
+            border-radius: 100px;
+            padding: 8px 20px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+        }
+
+        .navbar {
+            background: #fff !important;
+            padding: 1.25rem 2rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-header p-4 text-center">
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-4">
+                <div
+                    style="width:40px;height:40px;background:var(--primary);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-flask text-white"></i>
+                </div>
+                <h4 class="fw-800 mb-0 text-dark">MediFlow <span class="text-primary">Lab</span></h4>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="#" class="sidebar-item active" onclick="showSection('overview', this)">
+                <i class="fas fa-th-large"></i> Dashboard Overview
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('test-management', this)">
+                <i class="fas fa-microscope"></i> Test Management
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('completed-reports', this)">
+                <i class="fas fa-file-medical-alt"></i> Completed Reports
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('inventory', this)">
+                <i class="fas fa-boxes-stacked"></i> Lab Inventory
+            </a>
+            <hr class="mx-4 my-4 opacity-50">
+            <a href="#" class="sidebar-item text-danger" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div id="content">
+        <!-- Top Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <span class="fw-700 text-dark fs-5" id="sectionTitle">Dashboard Overview</span>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <div class="search-container d-none d-md-block">
+                        <i class="fas fa-search"></i>
+                        <input type="text" class="form-control px-5" placeholder="Search orders/patients..."
+                            id="globalSearch">
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn border-0 d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                            <img src="https://ui-avatars.com/api/?name=Lab+Tech&background=4F46E5&color=fff"
+                                class="rounded-pill" width="36">
+                            <div class="text-start d-none d-lg-block">
+                                <div class="fw-700 small mb-0" id="labTechName">Robert Jenkins</div>
+                                <div class="text-muted small" style="font-size: 0.65rem;">Senior Tech • City Lab</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid p-4">
+            <!-- SECTION: OVERVIEW -->
+            <div id="section-overview" class="dashboard-section animate__animated animate__fadeIn">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div class="row align-items-center">
+                        <div class="col-md-7">
+                            <h2 class="fw-800 mb-2">Welcome Back, <span id="welcomeName">Robert</span>!</h2>
+                            <p class="mb-4 opacity-75">You have <span class="fw-bold" id="pendingTodayCount">8</span>
+                                tests pending analysis today. Some tests require urgent attention.</p>
+                            <button class="btn btn-white btn-sm px-4 rounded-pill fw-600 shadow-sm"
+                                onclick="showSection('test-management')">
+                                <i class="fas fa-arrow-right me-2"></i>View Pending Queue
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-5">
+                    <div class="col-md col-sm-6">
+                        <div class="stat-card primary">
+                            <div class="stat-icon primary"><i class="fas fa-vials"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Total Assigned</h6>
+                            <h2 class="fw-800 mb-1" id="statTotalToday">0</h2>
+                            <small class="text-primary fw-600">Across all tests</small>
+                        </div>
+                    </div>
+                    <div class="col-md col-sm-6">
+                        <div class="stat-card warning">
+                            <div class="stat-icon warning"><i class="fas fa-hourglass-start"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Pending</h6>
+                            <h2 class="fw-800 mb-1" id="statPending">0</h2>
+                            <small class="text-warning fw-600">Awaiting processing</small>
+                        </div>
+                    </div>
+                    <div class="col-md col-sm-6">
+                        <div class="stat-card info">
+                            <div class="stat-icon info"><i class="fas fa-spinner fa-spin"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">In Progress</h6>
+                            <h2 class="fw-800 mb-1" id="statInProgress">0</h2>
+                            <small class="text-info fw-600">Analysis running</small>
+                        </div>
+                    </div>
+                    <div class="col-md col-sm-6">
+                        <div class="stat-card success">
+                            <div class="stat-icon success"><i class="fas fa-check-double"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Completed</h6>
+                            <h2 class="fw-800 mb-1" id="statCompleted">0</h2>
+                            <small class="text-success fw-600">Results finalized</small>
+                        </div>
+                    </div>
+                    <div class="col-md col-sm-6">
+                        <div class="stat-card danger">
+                            <div class="stat-icon danger"><i class="fas fa-bolt"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Urgent/Stat</h6>
+                            <h2 class="fw-800 mb-1" id="statUrgent">0</h2>
+                            <small class="text-danger fw-600">Priority cases</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: TEST MANAGEMENT -->
+            <div id="section-test-management" class="dashboard-section animate__animated animate__fadeIn"
+                style="display: none;">
+                <div class="card table-card">
+                    <div
+                        class="card-header bg-white border-0 p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <h5 class="fw-800 mb-1">Lab Investigation Queue</h5>
+                            <p class="text-muted small mb-0">Manage and process all requested laboratory tests</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <select class="form-select filter-btn" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                            <input type="date" class="form-control filter-btn" id="dateFilter">
+                            <div class="search-container">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="form-control px-5" placeholder="Filter patient/test..."
+                                    id="testSearch">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Patient Name</th>
+                                    <th>Test Type</th>
+                                    <th>Doctor Name</th>
+                                    <th>Requested Date</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="testTableBody">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION: COMPLETED REPORTS -->
+            <div id="section-completed-reports" class="dashboard-section animate__animated animate__fadeIn"
+                style="display: none;">
+                <div class="card table-card">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="fw-800 mb-1">Finalized Test Reports</h5>
+                        <p class="text-muted small mb-0">Access and download historically completed laboratory records
+                        </p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Patient Name</th>
+                                    <th>Test Name</th>
+                                    <th>Doctor</th>
+                                    <th>Completed Date</th>
+                                    <th>Score/Summary</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="completedTableBody">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: UPLOAD REPORT -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h5 class="fw-800">Submit Lab Results</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="p-3 bg-light rounded-3 mb-4">
+                        <div class="row">
+                            <div class="col-6"><small class="text-muted d-block">Patient</small><strong
+                                    id="modalPatient">Loading...</strong></div>
+                            <div class="col-6"><small class="text-muted d-block">Test Type</small><strong
+                                    id="modalTest">Loading...</strong></div>
+                        </div>
+                    </div>
+
+                    <form id="uploadForm">
+                        <div class="mb-4">
+                            <label class="form-label small fw-700">Test Result Summary</label>
+                            <textarea class="form-control" rows="2" id="resultNotes"
+                                placeholder="Enter clinical finding summary..." required></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-700">Lab Technician Remarks</label>
+                            <textarea class="form-control" rows="2" id="remarks"
+                                placeholder="Add any specific observations..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-700">Report Document (PDF/Image)</label>
+                            <div class="file-upload-box" onclick="document.getElementById('fileInput').click()">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <p class="mb-1 fw-600">Select File or Drag & Drop</p>
+                                <p class="text-muted small mb-0">Supports PDFs, PNG, JPG (Max 5MB)</p>
+                                <input type="file" id="fileInput" class="d-none" accept=".pdf,image/*">
+                            </div>
+                            <div id="fileInfo" class="mt-2 small text-primary fw-600" style="display: none;"></div>
+                        </div>
+
+                        <div class="form-check form-switch mb-4">
+                            <input class="form-check-input" type="checkbox" id="markCompleted" checked>
+                            <label class="form-check-label small fw-700" for="markCompleted">Finalize report & Notify
+                                Doctor</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-3 rounded-4 fw-800 shadow">
+                            <i class="fas fa-check-circle me-2"></i>Finalize & Upload Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/lab-dashboard.js"></script>
+</body>
+
+</html>

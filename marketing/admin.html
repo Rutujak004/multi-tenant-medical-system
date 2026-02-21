@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Admin Dashboard | MediFlow Pro</title>
+    <meta name="description"
+        content="MediFlow Hospital Administration Dashboard - Manage patients, staff, appointments and billing.">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom Dashboard CSS -->
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #6366F1;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #0EA5E9;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* ── Sidebar: Lab Technician Style (White) ── */
+        #sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0;
+            color: #1e293b !important;
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        #sidebar .sidebar-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 24px 28px;
+        }
+
+        #sidebar ul li a {
+            color: #64748b !important;
+            padding: 12px 24px !important;
+            margin: 4px 16px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        #sidebar ul li.active a {
+            background: #eef2ff !important;
+            color: #4f46e5 !important;
+        }
+
+        #sidebar ul li a i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+            color: #94a3b8;
+        }
+
+        #sidebar ul li.active a i {
+            color: #4f46e5;
+        }
+
+        #content {
+            width: calc(100% - 280px);
+            margin-left: 280px;
+            transition: all 0.3s;
+        }
+
+        @media (max-width: 992px) {
+            #sidebar {
+                margin-left: -280px;
+            }
+
+            #sidebar.active {
+                margin-left: 0;
+            }
+
+            #content {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+
+        /* ── Premium Dashboard Components ── */
+        .stat-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            transition: transform .3s ease, box-shadow .3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .stat-card.blue::before {
+            background: linear-gradient(90deg, #4F46E5, #818CF8);
+        }
+
+        .stat-card.teal::before {
+            background: linear-gradient(90deg, #0EA5E9, #38BDF8);
+        }
+
+        .stat-card.green::before {
+            background: linear-gradient(90deg, #10B981, #34D399);
+        }
+
+        .stat-card.amber::before {
+            background: linear-gradient(90deg, #F59E0B, #FCD34D);
+        }
+
+        .stat-card.rose::before {
+            background: linear-gradient(90deg, #F43F5E, #FB7185);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.blue {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+
+        .stat-icon.teal {
+            background: #F0F9FF;
+            color: #0EA5E9;
+        }
+
+        .stat-icon.green {
+            background: #ECFDF5;
+            color: #10B981;
+        }
+
+        .stat-icon.amber {
+            background: #FFFBEB;
+            color: #F59E0B;
+        }
+
+        .stat-icon.rose {
+            background: #FFF1F2;
+            color: #F43F5E;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            border-radius: 24px;
+            padding: 40px;
+            color: #fff;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: '\f0f8';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            bottom: -20px;
+            font-size: 180px;
+            opacity: 0.1;
+        }
+
+        .section-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            overflow: hidden;
+        }
+
+        .section-card .card-head {
+            padding: 24px 30px;
+            border-bottom: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-card .card-head h5 {
+            font-weight: 700;
+            color: #1E293B;
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        /* Table */
+        .data-table thead th {
+            background: #F8FAFC;
+            color: #64748B;
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            font-weight: 600;
+            padding: 14px 24px;
+            border: none;
+        }
+
+        .data-table tbody td {
+            padding: 16px 24px;
+            vertical-align: middle;
+            border-color: #F1F5F9;
+            font-size: .9rem;
+        }
+
+        .data-table tbody tr:hover {
+            background: #FAFBFF;
+        }
+
+        /* Status badges */
+        .badge-status {
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: .72rem;
+            font-weight: 600;
+        }
+
+        .badge-scheduled {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+
+        .badge-completed {
+            background: #ECFDF5;
+            color: #059669;
+        }
+
+        .badge-cancelled {
+            background: #FFF1F2;
+            color: #E11D48;
+        }
+
+        .badge-no_show {
+            background: #FFF7ED;
+            color: #EA580C;
+        }
+
+        .badge-doctor {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+
+        .badge-receptionist {
+            background: #F0FDF4;
+            color: #16A34A;
+        }
+
+        .badge-lab_technician {
+            background: #FFFBEB;
+            color: #D97706;
+        }
+
+        /* Avatar */
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: .85rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        /* Quick Insights */
+        .insight-bar {
+            height: 8px;
+            border-radius: 99px;
+            background: #F1F5F9;
+            overflow: hidden;
+        }
+
+        .insight-bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 1s ease;
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #EC4899 100%);
+            border-radius: 20px;
+            padding: 32px 40px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: '\f0f8';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: -20px;
+            bottom: -30px;
+            font-size: 160px;
+            opacity: .08;
+        }
+
+        /* Sidebar badge */
+        .sidebar-badge {
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            font-size: .65rem;
+            padding: 2px 8px;
+            border-radius: 99px;
+            margin-left: auto;
+        }
+
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0
+            }
+
+            100% {
+                background-position: -200% 0
+            }
+        }
+
+        /* Modal */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #F1F5F9;
+            padding: 24px 28px;
+        }
+
+        .modal-body {
+            padding: 24px 28px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #F1F5F9;
+            padding: 16px 28px;
+        }
+
+        /* Form controls */
+        .form-control,
+        .form-select {
+            border-radius: 10px;
+            border: 1.5px solid #E2E8F0;
+            padding: 10px 14px;
+            font-size: .9rem;
+            transition: border-color .2s;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #4F46E5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, .1);
+        }
+
+        /* Toast */
+        .toast-container {
+            z-index: 9999;
+        }
+
+        .toast {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+        }
+
+        /* Sidebar toggle button */
+        .sidebar-toggle-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #64748B;
+            font-size: 1.3rem;
+            padding: 4px;
+        }
+
+        .sidebar-toggle-btn:hover {
+            color: #4F46E5;
+        }
+
+        /* Notification dot */
+        .notif-dot {
+            width: 8px;
+            height: 8px;
+            background: #F43F5E;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper d-flex">
+        <!-- ═══════════════════════════════════════
+         SIDEBAR
+    ═══════════════════════════════════════ -->
+        <nav id="sidebar">
+            <!-- Logo -->
+            <div class="sidebar-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div
+                        style="width:38px;height:38px;background:linear-gradient(135deg,#4F46E5,#818CF8);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-heartbeat text-white" style="font-size:1.1rem;"></i>
+                    </div>
+                    <span>MediFlow</span>
+                </div>
+            </div>
+
+            <!-- Hospital name -->
+            <div class="px-4 pb-3">
+                <div style="background:rgba(255,255,255,.07);border-radius:12px;padding:12px 16px;">
+                    <p class="mb-0"
+                        style="font-size:.7rem;color:#64748B;text-transform:uppercase;letter-spacing:.06em;">Hospital
+                    </p>
+                    <p class="mb-0 fw-600" id="sidebarHospitalName"
+                        style="color:#E2E8F0;font-size:.9rem;font-weight:600;">Loading...</p>
+                </div>
+            </div>
+
+            <ul class="list-unstyled components">
+                <li class="active">
+                    <a href="admin.html" id="nav-dashboard">
+                        <i class="fas fa-th-large"></i> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="nav-staff" onclick="showSection('staff')">
+                        <i class="fas fa-user-md"></i> Medical Staff
+                        <span class="sidebar-badge" id="staffCountBadge">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="nav-patients" onclick="showSection('patients')">
+                        <i class="fas fa-user-injured"></i> Patients
+                        <span class="sidebar-badge" id="patientCountBadge">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="nav-appointments" onclick="showSection('appointments')">
+                        <i class="fas fa-calendar-check"></i> Appointments
+                        <span class="sidebar-badge" id="apptCountBadge">0</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" id="nav-billing" onclick="showSection('billing')">
+                        <i class="fas fa-file-invoice-dollar"></i> Billing
+                    </a>
+                </li>
+            </ul>
+
+            <div class="px-4 mt-auto" style="position:absolute;bottom:30px;left:0;right:0;">
+                <a href="#" id="logoutBtn"
+                    style="display:flex;align-items:center;gap:10px;color:#64748B;text-decoration:none;padding:12px 16px;border-radius:12px;transition:.2s;"
+                    onmouseover="this.style.background='rgba(244,63,94,.1)';this.style.color='#F43F5E'"
+                    onmouseout="this.style.background='';this.style.color='#64748B'">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- ═══════════════════════════════════════
+         MAIN CONTENT
+    ═══════════════════════════════════════ -->
+        <div id="content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="sidebar-toggle-btn" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <h6 class="mb-0 fw-700" style="font-size:1rem;font-weight:700;" id="pageTitle">Dashboard
+                            Overview</h6>
+                        <p class="mb-0" style="font-size:.75rem;color:#94A3B8;" id="pageDate">Loading...</p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Notification Bell -->
+                    <div class="position-relative">
+                        <button class="btn btn-light rounded-circle" style="width:42px;height:42px;padding:0;"
+                            id="notifBtn">
+                            <i class="fas fa-bell" style="color:#64748B;"></i>
+                        </button>
+                        <span class="notif-dot" id="notifDot"></span>
+                    </div>
+                    <!-- User Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn d-flex align-items-center gap-2 px-3 py-2 rounded-pill"
+                            style="background:#F8FAFC;border:1.5px solid #E2E8F0;" data-bs-toggle="dropdown">
+                            <div class="avatar" id="navAvatar"
+                                style="width:32px;height:32px;font-size:.75rem;background:linear-gradient(135deg,#4F46E5,#818CF8);">
+                                A</div>
+                            <div class="text-start d-none d-md-block">
+                                <p class="mb-0 fw-600" style="font-size:.85rem;font-weight:600;" id="navUserName">Admin
+                                </p>
+                                <p class="mb-0" style="font-size:.7rem;color:#94A3B8;">Hospital Admin</p>
+                            </div>
+                            <i class="fas fa-chevron-down" style="font-size:.7rem;color:#94A3B8;"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2"
+                            style="border-radius:16px;min-width:200px;">
+                            <li>
+                                <div class="px-4 py-3 border-bottom">
+                                    <p class="mb-0 fw-600" id="dropUserName" style="font-weight:600;">Admin</p>
+                                    <p class="mb-0 text-muted" style="font-size:.8rem;" id="dropUserEmail">
+                                        admin@hospital.com</p>
+                                </div>
+                            </li>
+                            <li><a class="dropdown-item py-2 px-4" href="#"><i
+                                        class="fas fa-hospital me-2 text-primary"></i>Hospital Info</a></li>
+                            <li>
+                                <hr class="dropdown-divider mx-3">
+                            </li>
+                            <li><a class="dropdown-item py-2 px-4 text-danger" href="#" id="navLogout"><i
+                                        class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- ── DASHBOARD SECTION ── -->
+            <div id="section-dashboard" class="container-fluid p-4">
+
+                <!-- Welcome Banner -->
+                <div class="welcome-banner mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <p class="mb-1" style="opacity:.8;font-size:.85rem;">Good <span id="greetingTime">day</span>
+                                👋</p>
+                            <h2 class="fw-800 mb-1" style="font-weight:800;" id="welcomeName">Hospital Admin</h2>
+                            <p class="mb-3" style="opacity:.75;font-size:.9rem;">Here's what's happening at your
+                                hospital today.</p>
+                            <div class="d-flex gap-3 flex-wrap">
+                                <div
+                                    style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 18px;backdrop-filter:blur(10px);">
+                                    <p class="mb-0" style="font-size:.7rem;opacity:.8;">Today's Appointments</p>
+                                    <p class="mb-0 fw-700" style="font-size:1.4rem;font-weight:700;"
+                                        id="bannerTodayAppt">—</p>
+                                </div>
+                                <div
+                                    style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 18px;backdrop-filter:blur(10px);">
+                                    <p class="mb-0" style="font-size:.7rem;opacity:.8;">Pending Invoices</p>
+                                    <p class="mb-0 fw-700" style="font-size:1.4rem;font-weight:700;"
+                                        id="bannerPendingInv">—</p>
+                                </div>
+                                <div
+                                    style="background:rgba(255,255,255,.15);border-radius:12px;padding:10px 18px;backdrop-filter:blur(10px);">
+                                    <p class="mb-0" style="font-size:.7rem;opacity:.8;">Active Doctors</p>
+                                    <p class="mb-0 fw-700" style="font-size:1.4rem;font-weight:700;" id="bannerDoctors">
+                                        —</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stat Cards Row -->
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card blue">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                                <span class="stat-change up" id="newPatientsChange"><i
+                                        class="fas fa-arrow-up me-1"></i><span id="newPatientsThisMonth">0</span> this
+                                    month</span>
+                            </div>
+                            <div class="stat-value mb-1" id="statTotalPatients">
+                                <div class="skeleton" style="width:80px;height:32px;"></div>
+                            </div>
+                            <div class="stat-label">Total Patients</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card green">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div class="stat-icon green"><i class="fas fa-calendar-check"></i></div>
+                                <span class="stat-change up" id="completedApptChange"><i
+                                        class="fas fa-check me-1"></i><span id="completedAppts">0</span> done</span>
+                            </div>
+                            <div class="stat-value mb-1" id="statTodayAppts">
+                                <div class="skeleton" style="width:60px;height:32px;"></div>
+                            </div>
+                            <div class="stat-label">Today's Appointments</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card amber">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div class="stat-icon amber"><i class="fas fa-dollar-sign"></i></div>
+                                <span class="stat-change up"><i class="fas fa-arrow-up me-1"></i>This week</span>
+                            </div>
+                            <div class="stat-value mb-1" id="statWeeklyRevenue">
+                                <div class="skeleton" style="width:100px;height:32px;"></div>
+                            </div>
+                            <div class="stat-label">Weekly Revenue</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="stat-card rose">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div class="stat-icon rose"><i class="fas fa-file-invoice"></i></div>
+                                <span class="stat-change down" id="pendingAmountChange">$<span
+                                        id="pendingAmount">0</span> due</span>
+                            </div>
+                            <div class="stat-value mb-1" id="statPendingInvoices">
+                                <div class="skeleton" style="width:60px;height:32px;"></div>
+                            </div>
+                            <div class="stat-label">Pending Invoices</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div class="row g-4 mb-4">
+                    <!-- Chart Section -->
+                    <div class="col-lg-12">
+                        <div class="section-card">
+                            <div class="card-head">
+                                <h5><i class="fas fa-chart-line me-2 text-primary"></i>Finance & Activity Overview</h5>
+                                <div class="btn-group">
+                                    <button
+                                        class="btn btn-sm btn-outline-secondary rounded-start-pill px-3 active">Revenue</button>
+                                    <button
+                                        class="btn btn-sm btn-outline-secondary rounded-end-pill px-3">Appointments</button>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <canvas id="dashboardChart" height="100"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <!-- Recent Appointments -->
+                    <div class="col-lg-8">
+                        <div class="section-card h-100">
+                            <div class="card-head">
+                                <h5><i class="fas fa-clock me-2 text-primary"></i>Recent Appointments</h5>
+                                <a href="#" onclick="showSection('appointments')"
+                                    class="btn btn-sm btn-light rounded-pill px-3" style="font-size:.8rem;">View All</a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table data-table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Patient</th>
+                                            <th>Doctor</th>
+                                            <th>Date & Time</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentAppointmentsBody">
+                                        <tr>
+                                            <td colspan="4" class="text-center py-5 text-muted">
+                                                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                                                Loading...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Insights -->
+                    <div class="col-lg-4">
+                        <div class="section-card h-100">
+                            <div class="card-head">
+                                <h5><i class="fas fa-chart-pie me-2 text-primary"></i>Quick Insights</h5>
+                            </div>
+                            <div class="p-4">
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span style="font-size:.85rem;color:#64748B;">Appointment Completion</span>
+                                        <span class="fw-600" style="font-weight:600;" id="apptCompletionPct">—%</span>
+                                    </div>
+                                    <div class="insight-bar">
+                                        <div class="insight-bar-fill" id="apptCompletionBar"
+                                            style="width:0%;background:linear-gradient(90deg,#4F46E5,#818CF8);"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span style="font-size:.85rem;color:#64748B;">Invoice Collection Rate</span>
+                                        <span class="fw-600" style="font-weight:600;"
+                                            id="invoiceCollectionPct">—%</span>
+                                    </div>
+                                    <div class="insight-bar">
+                                        <div class="insight-bar-fill" id="invoiceCollectionBar"
+                                            style="width:0%;background:linear-gradient(90deg,#10B981,#34D399);"></div>
+                                    </div>
+                                </div>
+                                <hr style="border-color:#F1F5F9;">
+                                <h6 class="fw-700 mb-3" style="font-weight:700;font-size:.9rem;">Finance Summary</h6>
+                                <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-2"
+                                    style="background:#F8FAFC;">
+                                    <span style="font-size:.85rem;color:#64748B;">Monthly Revenue</span>
+                                    <span class="fw-700" style="font-weight:700;color:#10B981;"
+                                        id="insightMonthlyRevenue">$—</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-2"
+                                    style="background:#F8FAFC;">
+                                    <span style="font-size:.85rem;color:#64748B;">Pending Amount</span>
+                                    <span class="fw-700" style="font-weight:700;color:#F43F5E;"
+                                        id="insightPendingAmount">$—</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center p-3 rounded-3"
+                                    style="background:#F8FAFC;">
+                                    <span style="font-size:.85rem;color:#64748B;">Active Staff</span>
+                                    <span class="fw-700" style="font-weight:700;color:#4F46E5;"
+                                        id="insightTotalStaff">—</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Staff Preview -->
+                <div class="section-card">
+                    <div class="card-head">
+                        <h5><i class="fas fa-user-md me-2 text-primary"></i>Medical Staff Overview</h5>
+                        <button class="btn btn-primary btn-sm rounded-pill px-4" onclick="showSection('staff')"
+                            style="font-size:.8rem;">
+                            <i class="fas fa-users me-1"></i>Manage Staff
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table data-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffPreviewBody">
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── STAFF SECTION ── -->
+            <div id="section-staff" class="container-fluid p-4" style="display:none;">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h4 class="fw-800 mb-1" style="font-weight:800;">Medical Staff</h4>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">Manage doctors, receptionists and lab
+                            technicians</p>
+                    </div>
+                    <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal"
+                        data-bs-target="#addStaffModal">
+                        <i class="fas fa-plus me-2"></i>Add Staff Member
+                    </button>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="d-flex gap-2 mb-4 flex-wrap">
+                    <button class="btn btn-primary rounded-pill px-4 btn-sm staff-filter active" data-role="">All
+                        Staff</button>
+                    <button class="btn btn-light rounded-pill px-4 btn-sm staff-filter"
+                        data-role="DOCTOR">Doctors</button>
+                    <button class="btn btn-light rounded-pill px-4 btn-sm staff-filter"
+                        data-role="RECEPTIONIST">Receptionists</button>
+                    <button class="btn btn-light rounded-pill px-4 btn-sm staff-filter" data-role="LAB_TECHNICIAN">Lab
+                        Technicians</button>
+                </div>
+
+                <div class="section-card">
+                    <div class="table-responsive">
+                        <table class="table data-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Staff Member</th>
+                                    <th>Role</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffTableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading
+                                        staff...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── PATIENTS SECTION ── -->
+            <div id="section-patients" class="container-fluid p-4" style="display:none;">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h4 class="fw-800 mb-1" style="font-weight:800;">Patients</h4>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">View and manage all registered patients</p>
+                    </div>
+                    <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal"
+                        data-bs-target="#addPatientModal">
+                        <i class="fas fa-plus me-2"></i>Add Patient
+                    </button>
+                </div>
+                <div class="section-card">
+                    <div class="card-head">
+                        <div class="input-group" style="max-width:300px;">
+                            <span class="input-group-text bg-white border-end-0"
+                                style="border-radius:10px 0 0 10px;border:1.5px solid #E2E8F0;">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-start-0" id="patientSearch"
+                                placeholder="Search patients..."
+                                style="border-radius:0 10px 10px 0;border:1.5px solid #E2E8F0;border-left:none;">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table data-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Phone</th>
+                                    <th>Date of Birth</th>
+                                    <th>Email</th>
+                                    <th>Registered</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientsTableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading
+                                        patients...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 d-flex justify-content-between align-items-center border-top"
+                        style="border-color:#F1F5F9!important;">
+                        <span class="text-muted" style="font-size:.85rem;" id="patientsPaginationInfo">Showing 0
+                            patients</span>
+                        <div class="d-flex gap-2" id="patientsPagination"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── APPOINTMENTS SECTION ── -->
+            <div id="section-appointments" class="container-fluid p-4" style="display:none;">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h4 class="fw-800 mb-1" style="font-weight:800;">Appointments</h4>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">Track and manage all patient appointments
+                        </p>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="card-head flex-wrap gap-2">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary rounded-pill px-3 btn-sm appt-filter active"
+                                data-status="">All</button>
+                            <button class="btn btn-light rounded-pill px-3 btn-sm appt-filter"
+                                data-status="scheduled">Scheduled</button>
+                            <button class="btn btn-light rounded-pill px-3 btn-sm appt-filter"
+                                data-status="completed">Completed</button>
+                            <button class="btn btn-light rounded-pill px-3 btn-sm appt-filter"
+                                data-status="cancelled">Cancelled</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table data-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date & Time</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading
+                                        appointments...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── BILLING SECTION ── -->
+            <div id="section-billing" class="container-fluid p-4" style="display:none;">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div>
+                        <h4 class="fw-800 mb-1" style="font-weight:800;">Billing & Finance</h4>
+                        <p class="text-muted mb-0" style="font-size:.9rem;">Manage invoices and track payments</p>
+                    </div>
+                </div>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card green">
+                            <div class="stat-icon green mb-3"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-value mb-1" id="billingMonthlyRevenue">$—</div>
+                            <div class="stat-label">Monthly Revenue</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card rose">
+                            <div class="stat-icon rose mb-3"><i class="fas fa-clock"></i></div>
+                            <div class="stat-value mb-1" id="billingPendingCount">—</div>
+                            <div class="stat-label">Pending Invoices</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card amber">
+                            <div class="stat-icon amber mb-3"><i class="fas fa-exclamation-circle"></i></div>
+                            <div class="stat-value mb-1" id="billingPendingAmount">$—</div>
+                            <div class="stat-label">Outstanding Amount</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="card-head">
+                        <h5><i class="fas fa-file-invoice me-2 text-primary"></i>Invoices</h5>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-light rounded-pill px-3 btn-sm invoice-filter active"
+                                data-status="">All</button>
+                            <button class="btn btn-light rounded-pill px-3 btn-sm invoice-filter"
+                                data-status="pending">Pending</button>
+                            <button class="btn btn-light rounded-pill px-3 btn-sm invoice-filter"
+                                data-status="paid">Paid</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table data-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Patient</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoicesTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading
+                                        invoices...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end #content -->
+    </div><!-- end .wrapper -->
+
+    <!-- ═══════════════════════════════════════
+     MODALS
+═══════════════════════════════════════ -->
+
+    <!-- Add Staff Modal -->
+    <div class="modal fade" id="addStaffModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-700" style="font-weight:700;"><i
+                            class="fas fa-user-plus me-2 text-primary"></i>Add Staff Member</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="addStaffError" class="alert alert-danger d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">First
+                                Name</label>
+                            <input type="text" class="form-control" id="staffFirstName" placeholder="John">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Last Name</label>
+                            <input type="text" class="form-control" id="staffLastName" placeholder="Doe">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Email
+                                Address</label>
+                            <input type="email" class="form-control" id="staffEmail"
+                                placeholder="john.doe@hospital.com">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Role</label>
+                            <select class="form-select" id="staffRole">
+                                <option value="">Select role...</option>
+                                <option value="DOCTOR">Doctor</option>
+                                <option value="RECEPTIONIST">Receptionist</option>
+                                <option value="LAB_TECHNICIAN">Lab Technician</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Temporary
+                                Password</label>
+                            <input type="password" class="form-control" id="staffPassword"
+                                placeholder="Min. 8 characters">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light rounded-pill px-4"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4" id="addStaffBtn">
+                        <span id="addStaffBtnText">Add Staff Member</span>
+                        <span id="addStaffBtnLoader" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div class="modal fade" id="addPatientModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-700" style="font-weight:700;"><i
+                            class="fas fa-user-plus me-2 text-primary"></i>Register New Patient</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="addPatientError" class="alert alert-danger d-none"></div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">First
+                                Name</label>
+                            <input type="text" class="form-control" id="patientFirstName" placeholder="Jane">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Last Name</label>
+                            <input type="text" class="form-control" id="patientLastName" placeholder="Smith">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Email</label>
+                            <input type="email" class="form-control" id="patientEmail" placeholder="jane@example.com">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Phone</label>
+                            <input type="text" class="form-control" id="patientPhone" placeholder="+1 234 567 8900">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Date of
+                                Birth</label>
+                            <input type="date" class="form-control" id="patientDOB">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600" style="font-size:.85rem;font-weight:600;">Address</label>
+                            <textarea class="form-control" id="patientAddress" rows="2"
+                                placeholder="123 Main St, City"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light rounded-pill px-4"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4" id="addPatientBtn">
+                        <span id="addPatientBtnText">Register Patient</span>
+                        <span id="addPatientBtnLoader" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="appToast" class="toast align-items-center text-white border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-500" id="toastMessage" style="font-weight:500;"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/admin-dashboard.js"></script>
+</body>
+
+</html>

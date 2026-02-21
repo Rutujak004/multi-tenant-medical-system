@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Panel | MediFlow Pro</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom Dashboard CSS -->
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #6366F1;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #0EA5E9;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* ── Sidebar: Lab Technician Style (White) ── */
+        #sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0;
+            color: #1e293b !important;
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        #sidebar .sidebar-header {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 24px 28px;
+        }
+
+        #sidebar ul li a {
+            color: #64748b !important;
+            padding: 12px 24px !important;
+            margin: 4px 16px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        #sidebar ul li.active a {
+            background: #eef2ff !important;
+            color: #4f46e5 !important;
+        }
+
+        #sidebar ul li a i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+            color: #94a3b8;
+        }
+
+        #sidebar ul li.active a i {
+            color: #4f46e5;
+        }
+
+        #content {
+            width: calc(100% - 280px);
+            margin-left: 280px;
+            transition: all 0.3s;
+        }
+
+        /* ── Form Aesthetic Enhancements ── */
+        .form-control,
+        .form-select {
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+        }
+
+        .encounter-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #f1f5f9;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* ── Premium Dashboard Components ── */
+        .stat-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            transition: transform .3s ease, box-shadow .3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .stat-card.blue::before {
+            background: linear-gradient(90deg, #4F46E5, #818CF8);
+        }
+
+        .stat-card.teal::before {
+            background: linear-gradient(90deg, #0EA5E9, #38BDF8);
+        }
+
+        .stat-card.green::before {
+            background: linear-gradient(90deg, #10B981, #34D399);
+        }
+
+        .stat-card.rose::before {
+            background: linear-gradient(90deg, #F43F5E, #FB7185);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon.blue {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+
+        .stat-icon.teal {
+            background: #F0F9FF;
+            color: #0EA5E9;
+        }
+
+        .stat-icon.green {
+            background: #ECFDF5;
+            color: #10B981;
+        }
+
+        .stat-icon.rose {
+            background: #FFF1F2;
+            color: #F43F5E;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            border-radius: 24px;
+            padding: 40px;
+            color: #fff;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-banner::after {
+            content: '\f0f0';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 20px;
+            bottom: -20px;
+            font-size: 180px;
+            opacity: 0.1;
+        }
+
+        .section-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 24px 30px;
+            border-bottom: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Prescription Row Styling */
+        .prescription-row {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid #E2E8F0;
+            transition: all 0.2s;
+        }
+
+        .prescription-row:hover {
+            border-color: #4F46E5;
+            background: #F8FAFC;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background: #e9ecef;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -35px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            background: #4F46E5;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            z-index: 1;
+        }
+
+        .badge-soft-indigo {
+            background: #EEF2FF;
+            color: #4F46E5;
+        }
+
+        .badge-soft-teal {
+            background: #F0F9FF;
+            color: #0EA5E9;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper d-flex">
+        <!-- Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div
+                        style="width:38px;height:38px;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-user-md text-white" style="font-size:1.1rem;"></i>
+                    </div>
+                    <span class="fw-800" style="font-size: 1.25rem; font-weight: 800;">MediFlow</span>
+                </div>
+            </div>
+
+            <ul class="list-unstyled components mt-4">
+                <li class="active" id="li-overview"><a href="#" onclick="showSection('overview')"><i
+                            class="fas fa-th-large"></i> Clinical Overview</a></li>
+                <li id="li-appointments"><a href="#" onclick="showSection('appointments')"><i
+                            class="fas fa-calendar-alt"></i> Appointments</a></li>
+                <li id="li-patients"><a href="#" onclick="showSection('patients')"><i class="fas fa-user-injured"></i>
+                        My Patients</a></li>
+                <li id="li-prescriptions"><a href="#" onclick="showSection('prescriptions')"><i
+                            class="fas fa-file-prescription"></i> Prescriptions</a></li>
+                <li id="li-labs"><a href="#" onclick="showSection('labs')"><i class="fas fa-flask"></i> Lab Results</a>
+                </li>
+                <li class="mt-5"><a href="#" id="logoutBtn" class="text-danger opacity-75"><i
+                            class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn d-lg-none" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                    <h5 class="mb-0 fw-700">Medical Registry</h5>
+                </div>
+
+                <div class="dropdown">
+                    <button class="btn d-flex align-items-center gap-2 px-3 py-2 rounded-pill border shadow-sm bg-white"
+                        data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Doctor&background=4F46E5&color=fff"
+                            class="rounded-circle" width="32">
+                        <div class="text-start d-none d-md-block">
+                            <p class="mb-0 fw-600 small" id="navDoctorName">Doctor Name</p>
+                            <p class="mb-0 text-muted" style="font-size: 0.7rem;">Senior Medical Officer</p>
+                        </div>
+                        <i class="fas fa-chevron-down ms-1 text-muted" style="font-size: 0.7rem;"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3">
+                        <li><a class="dropdown-item py-2" href="#"><i class="fas fa-user-circle me-2"></i>Profile</a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item py-2 text-danger" href="#" id="navLogout"><i
+                                    class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="container-fluid p-4" id="mainContent">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h2 class="fw-800 mb-2">Welcome Back, <span id="welcomeName">Dr. Johnson</span></h2>
+                            <p class="mb-4 opacity-75">You have <span class="fw-bold" id="welcomeApptCount">0
+                                    appointments</span> scheduled
+                                for today. <span id="welcomeCompletedCount">0</span> have already been completed.</p>
+                            <div class="d-flex gap-3">
+                                <button class="btn btn-white btn-sm px-4 rounded-pill fw-600" id="btnViewSchedule"><i
+                                        class="fas fa-calendar-check me-2"></i>View Schedule</button>
+                                <button class="btn btn-white btn-sm px-4 rounded-pill fw-600" id="btnQuickNote"
+                                    style="background: rgba(255,255,255,0.2); border: none; color: #fff;"><i
+                                        class="fas fa-plus me-2"></i>Quick Note</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Doctor Metrics -->
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3">
+                        <div class="stat-card blue">
+                            <div class="stat-icon blue"><i class="fas fa-user-friends"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Today's Load</h6>
+                            <h2 class="fw-800 mb-1" id="statTodayLoad">14</h2>
+                            <small class="text-indigo fw-600">Active Consultations</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card teal">
+                            <div class="stat-icon teal"><i class="fas fa-check-circle"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Completed</h6>
+                            <h2 class="fw-800 mb-1" id="statCompleted">8</h2>
+                            <small class="text-info fw-600">Visits Finished</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card rose">
+                            <div class="stat-icon rose"><i class="fas fa-clock"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Upcoming</h6>
+                            <h2 class="fw-800 mb-1" id="statUpcoming">6</h2>
+                            <small class="text-danger fw-600">Pending Visits</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card green">
+                            <div class="stat-icon green"><i class="fas fa-file-medical-alt"></i></div>
+                            <h6 class="text-muted small fw-700 text-uppercase mb-1">Lab Reports</h6>
+                            <h2 class="fw-800 mb-1" id="statNewLabs">5</h2>
+                            <small class="text-success fw-600">Ready for review</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Consultations -->
+                <div class="section-card">
+                    <div class="card-head">
+                        <h5 class="mb-0 fw-800"><i class="fas fa-stethoscope text-primary me-2"></i>Active Consultations
+                        </h5>
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="search-bar" style="width: 250px;">
+                                <i class="fas fa-search text-muted me-2"></i>
+                                <input type="text" placeholder="Filter patient...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">Time</th>
+                                    <th>Patient Details</th>
+                                    <th>Reason for Visit</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Clinical Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="consultationsBody">
+                                <tr>
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                                        <span class="text-muted">Fetching today's schedule...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Patient History Modal -->
+    <div class="modal fade" id="patientDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div
+                            style="width:50px;height:50px;background:#EEF2FF;border-radius:15px;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-file-medical-alt text-primary fs-4"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-800 mb-0">Patient Clinical Journey</h4>
+                            <p class="text-muted small mb-0" id="histPatientHeader">Loading patient overview...</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-lg-3">
+                            <div class="p-4 bg-light rounded-4 h-100">
+                                <h6 class="fw-700 text-uppercase small text-muted mb-4">Patient Profile</h6>
+                                <div class="text-center mb-4">
+                                    <img src="https://ui-avatars.com/api/?name=P&background=random"
+                                        id="histPatientAvatar" class="rounded-pill mb-3" width="80">
+                                    <h5 class="fw-800 mb-1" id="histPatientName">Patient Name</h5>
+                                    <span class="badge bg-soft-indigo rounded-pill px-3 py-2" id="histPatientID">ID:
+                                        #0</span>
+                                </div>
+                                <hr class="my-4 opacity-5">
+                                <div class="mb-3">
+                                    <label class="text-muted small fw-600 d-block mb-1">DOB:</label>
+                                    <p class="fw-700 mb-0" id="histPatientDOB">—</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted small fw-600 d-block mb-1">Contact:</label>
+                                    <p class="fw-700 mb-0" id="histPatientPhone">—</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted small fw-600 d-block mb-1">Address:</label>
+                                    <p class="fw-700 mb-0" id="histPatientAddress">—</p>
+                                </div>
+
+                                <div class="mt-5 p-3 bg-white rounded-3 shadow-sm border border-soft-indigo">
+                                    <h6 class="fw-800 small text-primary mb-3"><i
+                                            class="fas fa-heartbeat me-2"></i>Latest Vitals</h6>
+                                    <div id="latestVitalsContainer">
+                                        <p class="text-muted small mb-0">No vitals recorded yet.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-9">
+                            <ul class="nav nav-tabs border-0 gap-2 mb-4" id="historyTabs" role="tablist">
+                                <li class="nav-item">
+                                    <button class="nav-link active rounded-pill px-4 fw-600" data-bs-toggle="tab"
+                                        data-bs-target="#tab-timeline">Visit Timeline</button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link rounded-pill px-4 fw-600" data-bs-toggle="tab"
+                                        data-bs-target="#tab-labs">Lab Results</button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link rounded-pill px-4 fw-600" data-bs-toggle="tab"
+                                        data-bs-target="#tab-prescriptions">Prescriptions</button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content" id="historyTabContent">
+                                <div class="tab-pane fade show active" id="tab-timeline">
+                                    <div class="timeline" id="historyTimeline">
+                                        <div class="text-center py-5">
+                                            <div class="spinner-border text-primary spinner-border-sm me-2"></div>
+                                            <span class="text-muted">Retrieving medical history...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="tab-labs">
+                                    <div class="row g-3" id="labHistoryList">
+                                        <div class="text-center py-5">
+                                            <p class="text-muted">No lab results found.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="tab-prescriptions">
+                                    <div class="row g-3" id="prescriptionHistoryList">
+                                        <div class="text-center py-5">
+                                            <p class="text-muted">No prescriptions found.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Medical Record Modal -->
+    <div class="modal fade" id="addRecordModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 24px;">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div
+                            style="width:50px;height:50px;background:#ECFDF5;border-radius:15px;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-file-medical text-success fs-4"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-800 mb-0">Record Clinical Encounter</h4>
+                            <p class="text-muted small mb-0">Fill in the clinical details and treatment plan.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 pt-0">
+                    <form id="medicalRecordForm">
+                        <div id="encounterError" class="alert alert-danger d-none animate__animated animate__fadeIn">
+                        </div>
+                        <div class="row g-4">
+                            <!-- Left: Clinical Info -->
+                            <div class="col-lg-7">
+                                <!-- Vitals -->
+                                <div class="encounter-card mb-4">
+                                    <h6 class="fw-800 mb-4 text-primary"><i class="fas fa-heartbeat me-2"></i>Vital
+                                        Signs Recording</h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-600 small">BP (mmHg)</label>
+                                            <input type="text" class="form-control" id="recBP" placeholder="120/80">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-600 small">Temp (°C)</label>
+                                            <input type="text" class="form-control" id="recTemp" placeholder="37.0">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-600 small">Pulse (BPM)</label>
+                                            <input type="text" class="form-control" id="recPulse" placeholder="72">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-600 small">Sugar (mg/dL)</label>
+                                            <input type="text" class="form-control" id="recSugar" placeholder="95">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-600 small">Weight (kg)</label>
+                                            <input type="text" class="form-control" id="recWeight" placeholder="70">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-600 small">Height (cm)</label>
+                                            <input type="text" class="form-control" id="recHeight" placeholder="175">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-600 small">Resp. Rate</label>
+                                            <input type="text" class="form-control" id="recResp" placeholder="16">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Assessment -->
+                                <div class="encounter-card">
+                                    <h6 class="fw-800 mb-4 text-primary"><i class="fas fa-stethoscope me-2"></i>Clinical
+                                        Assessment</h6>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-600 small">Chief Complaints</label>
+                                        <textarea class="form-control" id="recNotes" rows="2"
+                                            placeholder="Describe symptoms..."></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-600 small">Provisional Diagnosis *</label>
+                                        <input type="text" class="form-control shadow-sm border-primary-subtle"
+                                            id="recDiagnosis" placeholder="e.g. Type 2 Diabetes" required>
+                                    </div>
+                                    <div class="mb-0">
+                                        <label class="form-label fw-600 small">Treatment Plan / Advice</label>
+                                        <textarea class="form-control" id="recPlan" rows="4"
+                                            placeholder="Detailed advice for the patient..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Prescriptions & Labs -->
+                            <div class="col-lg-5">
+                                <div class="encounter-card h-100" style="background: #fcfdfe;">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <h6 class="fw-800 mb-0 text-primary"><i
+                                                class="fas fa-file-prescription me-2"></i>E-Prescription</h6>
+                                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm"
+                                            id="addPrescriptionRow">
+                                            <i class="fas fa-plus me-1"></i> Add Medicine
+                                        </button>
+                                    </div>
+
+                                    <div id="prescriptionContainer" class="mb-4">
+                                        <!-- Prescription rows will be injected here -->
+                                        <div
+                                            class="text-center py-4 text-muted small bg-white rounded-4 border border-dashed">
+                                            <i class="fas fa-pills d-block mb-2 opacity-25"
+                                                style="font-size: 1.5rem;"></i>
+                                            No medications added yet.
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-4 opacity-5">
+
+                                    <h6 class="fw-800 mb-3 text-primary"><i class="fas fa-flask me-2"></i>Investigations
+                                        Ordered</h6>
+                                    <div class="mb-0">
+                                        <select class="form-select border-primary-subtle" id="recLabs" multiple
+                                            style="height: 160px;">
+                                            <option value="Full Blood Count (CBC)">Full Blood Count (CBC)</option>
+                                            <option value="CRP (Inflammatory marker)">CRP (Inflammatory marker)</option>
+                                            <option value="Chest X-Ray">Chest X-Ray</option>
+                                            <option value="Blood Glucose (Fasting)">Blood Glucose (Fasting)</option>
+                                            <option value="Lipid Profile">Lipid Profile</option>
+                                            <option value="Liver Function Test">Liver Function Test</option>
+                                            <option value="Kidney Function Test">Kidney Function Test</option>
+                                        </select>
+                                        <div class="p-2 bg-light rounded-3 mt-2 border border-info-subtle">
+                                            <small class="text-info-emphasis d-block"><i
+                                                    class="fas fa-info-circle me-1"></i>Hold <b>Ctrl</b> to select
+                                                multiple
+                                                investigations</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer border-0 px-0 pt-5 mt-2">
+                            <button type="button" class="btn btn-light rounded-pill px-4 fw-600"
+                                data-bs-dismiss="modal">Discard Visit</button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 fw-800 shadow"
+                                id="saveRecordBtn">
+                                <i class="fas fa-save me-2"></i>Finalize Encounter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+    <script src="assets/js/doctor-dashboard.js"></script>
+    <script>
+        // Logout Bridge
+        document.getElementById('navLogout').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('logoutBtn').click();
+        });
+    </script>
+</body>
+
+</html>

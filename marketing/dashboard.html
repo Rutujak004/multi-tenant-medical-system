@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | MediFlow Pro</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Custom Dashboard CSS -->
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #6366F1;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #0EA5E9;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: 20px 20px 0 0;
+            background: var(--primary);
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            border-radius: 24px;
+            padding: 40px;
+            color: #fff;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, .05);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .06);
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 24px 30px;
+            border-bottom: 1px solid #F3F4F6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper d-flex">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="bg-white border-right" style="width: 280px; height: 100vh; position: fixed;">
+            <div class="sidebar-header p-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div
+                        style="width:40px;height:40px;background:var(--primary);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="fas fa-hand-holding-medical text-white"></i>
+                    </div>
+                    <span class="fs-4 fw-800 text-dark">MediFlow</span>
+                </div>
+            </div>
+
+            <ul class="list-unstyled components px-3">
+                <li class="role-item active" id="nav-dashboard">
+                    <a href="#" class="nav-link p-3 rounded-3 d-flex align-items-center gap-2 text-dark">
+                        <i class="fas fa-th-large text-primary"></i> Dashboard
+                    </a>
+                </li>
+                <!-- Dynamic role items -->
+                <li class="mt-auto">
+                    <a href="#" id="logoutBtn" class="nav-link p-3 rounded-3 text-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content" style="margin-left: 280px; width: 100%;">
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom p-4">
+                <h5 class="fw-800 mb-0">System Overview</h5>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span id="displayUserRole" class="badge bg-soft-primary text-primary rounded-pill px-3">User</span>
+                    <img src="https://ui-avatars.com/api/?name=User&background=4F46E5&color=fff" class="rounded-circle"
+                        width="35">
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <div class="container-fluid p-4">
+                <div class="welcome-banner animate__animated animate__fadeIn">
+                    <h2 class="fw-800 mb-2">Welcome Back</h2>
+                    <p class="mb-0 opacity-75">Your unified clinical and administrative control center.</p>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h6 class="text-muted small fw-700 text-uppercase mb-2">Patients</h6>
+                            <h2 class="fw-800 mb-1">1,280</h2>
+                            <small class="text-success"><i class="fas fa-arrow-up"></i> 12% growth</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h6 class="text-muted small fw-700 text-uppercase mb-2">Schedules</h6>
+                            <h2 class="fw-800 mb-1">45</h2>
+                            <small class="text-primary">Today's load</small>
+                        </div>
+                    </div>
+                    <!-- More cards... -->
+                </div>
+
+                <div class="section-card p-5 text-center animate__animated animate__fadeInUp">
+                    <i class="fas fa-microscope text-primary fa-3x mb-4"></i>
+                    <h3 class="fw-800">Dynamic Module Loading</h3>
+                    <p class="text-muted">The MediFlow engine is populating your workspace based on your clinical role.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/dashboard.js"></script>
+</body>
+
+</html>

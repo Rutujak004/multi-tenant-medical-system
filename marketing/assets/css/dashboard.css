@@ -1,0 +1,254 @@
+/* 
+ * MediFlow Premium Dashboard Design System 
+ * Focused on Rich Aesthetics & Visual Excellence 
+ */
+
+:root {
+    --sidebar-width: 260px;
+    --navbar-height: 70px;
+
+    /* Professional SaaS Palette */
+    --primary: #4F46E5;
+    --primary-hover: #4338CA;
+    --secondary: #64748B;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+    --info: #06B6D4;
+
+    --slate-50: #F8FAFC;
+    --slate-100: #F1F5F9;
+    --slate-200: #E2E8F0;
+    --slate-800: #1E293B;
+    --slate-900: #0F172A;
+
+    --bg-main: #F1F5F9;
+    --sidebar-bg: #0F172A;
+    --card-bg: #FFFFFF;
+
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+
+    --radius-xl: 1rem;
+    --radius-lg: 0.75rem;
+    --radius-md: 0.5rem;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+body {
+    background-color: var(--bg-main);
+    font-family: 'Inter', sans-serif;
+    color: var(--text-main);
+}
+
+/* Sidebar Styling */
+#sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    background: var(--sidebar-bg);
+    color: #fff;
+    z-index: 1000;
+}
+
+#sidebar .sidebar-header {
+    padding: 2rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#sidebar ul.components {
+    padding: 1rem;
+}
+
+#sidebar ul li a {
+    padding: 0.75rem 1rem;
+    color: #94A3B8;
+    display: flex;
+    align-items: center;
+    border-radius: var(--radius-md);
+    margin-bottom: 0.25rem;
+    transition: all 0.2s;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+#sidebar ul li a i {
+    width: 20px;
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+}
+
+#sidebar ul li a:hover,
+#sidebar ul li.active a {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+#sidebar ul li.active a {
+    background: var(--primary);
+}
+
+/* Content Area */
+#content {
+    width: calc(100% - var(--sidebar-width));
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+}
+
+.top-navbar {
+    height: var(--navbar-height);
+    background: #fff;
+    border-bottom: 1px solid var(--slate-200);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+}
+
+/* Cards */
+.card {
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+}
+
+.dash-card {
+    padding: 1.5rem;
+    background: #fff;
+}
+
+/* Utilities */
+.bg-soft-primary {
+    background: #EEF2FF !important;
+    color: #4F46E5 !important;
+}
+
+.bg-soft-success {
+    background: #ECFDF5 !important;
+    color: #10B981 !important;
+}
+
+.bg-soft-warning {
+    background: #FFFBEB !important;
+    color: #F59E0B !important;
+}
+
+.bg-soft-danger {
+    background: #FEF2F2 !important;
+    color: #EF4444 !important;
+}
+
+.bg-soft-info {
+    background: #ECFEFF !important;
+    color: #0891B2 !important;
+}
+
+.bg-soft-indigo {
+    background: #EEF2FF !important;
+    color: #6366F1 !important;
+}
+
+.text-indigo {
+    color: #6366F1 !important;
+}
+
+.x-small {
+    font-size: 0.7rem !important;
+}
+
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+.search-bar {
+    background: #F1F5F9;
+    border-radius: 99px;
+    padding: 0.5rem 1.25rem;
+    width: 300px;
+    display: flex;
+    align-items: center;
+}
+
+.search-bar input {
+    outline: none;
+    width: 100%;
+    font-size: 0.875rem;
+    border: none;
+    background: transparent;
+}
+
+.btn-white {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    color: #1E293B;
+}
+
+.btn-white:hover {
+    background: #F8FAFC;
+}
+
+.progress {
+    background-color: #F1F5F9;
+    border-radius: 99px;
+}
+
+.badge {
+    font-weight: 600;
+    padding: 0.5em 0.8em;
+}
+
+.avatar-group {
+    display: flex;
+}
+
+.avatar-group img {
+    border: 2px solid #fff;
+    margin-left: -8px;
+    transition: all 0.2s;
+}
+
+.avatar-group img:first-child {
+    margin-left: 0;
+}
+
+.avatar-group img:hover {
+    transform: translateY(-3px);
+    z-index: 10;
+}
+
+.activity-timeline {
+    position: relative;
+    padding-left: 0;
+}
+
+.activity-timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 5px;
+    bottom: 5px;
+    width: 2px;
+    background: #E2E8F0;
+}
+
+@media (max-width: 1024px) {
+    #sidebar {
+        left: -260px;
+    }
+
+    #sidebar.active {
+        left: 0;
+    }
+
+    #content {
+        width: 100%;
+        margin-left: 0;
+    }
+}
